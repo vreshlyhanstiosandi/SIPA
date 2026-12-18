@@ -12,8 +12,8 @@ PHP Native + MySQL. Tampilan mengikuti desain Figma (login/daftar, pemohon, petu
 6. Buat akun lewat halaman **Daftar** (otomatis berperan pemohon). Untuk membuat petugas/admin pertama, jalankan di phpMyAdmin:
 
 ```sql
-UPDATE users SET role='admin'   WHERE username='username_kamu';
-UPDATE users SET role='petugas' WHERE username='username_petugas';
+UPDATE users SET role='admin'   WHERE username='vreshly';
+UPDATE users SET role='petugas' WHERE username='petugas';
 ```
 
 Setelah ada admin, akun petugas/pemohon berikutnya bisa dikelola dari menu **Kelola Pegawai** dan **Kelola Pemohon**.
