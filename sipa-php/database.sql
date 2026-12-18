@@ -1,0 +1,40 @@
+CREATE DATABASE IF NOT EXISTS sipa CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE sipa;
+CREATE TABLE IF NOT EXISTS users (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(120) NOT NULL,
+ email VARCHAR(190) NOT NULL UNIQUE,
+ username VARCHAR(60) NOT NULL UNIQUE,
+ password_hash VARCHAR(255) NOT NULL,
+ role ENUM('pemohon','petugas','admin') NOT NULL DEFAULT 'pemohon',
+ status ENUM('aktif','nonaktif') NOT NULL DEFAULT 'aktif',
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS services (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(150) NOT NULL,
+ description TEXT NULL,
+ quota INT UNSIGNED NOT NULL DEFAULT 50,
+ status ENUM('aktif','nonaktif') NOT NULL DEFAULT 'aktif',
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS queues (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ user_id BIGINT UNSIGNED NOT NULL,
+ service_id BIGINT UNSIGNED NOT NULL,
+ visit_date DATE NOT NULL,
+ slot VARCHAR(30) NOT NULL,
+ queue_number INT UNSIGNED NOT NULL,
+ status ENUM('menunggu','dipanggil','dilayani','selesai','batal') NOT NULL DEFAULT 'menunggu',
+ handled_by BIGINT UNSIGNED NULL,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ CONSTRAINT fk_queue_user FOREIGN KEY(user_id) REFERENCES users(id),
+ CONSTRAINT fk_queue_service FOREIGN KEY(service_id) REFERENCES services(id),
+ CONSTRAINT fk_queue_handler FOREIGN KEY(handled_by) REFERENCES users(id) ON DELETE SET NULL,
+ INDEX idx_queue_schedule(service_id,visit_date,slot,status),
+ INDEX idx_queue_user(user_id,created_at)
+) ENGINE=InnoDB;
+INSERT INTO services(name,description,quota,status) SELECT 'Tanda Tangan WTO','Layanan tanda tangan WTO',50,'aktif' WHERE NOT EXISTS (SELECT 1 FROM services WHERE name='Tanda Tangan WTO');
